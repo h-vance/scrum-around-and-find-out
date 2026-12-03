@@ -28,6 +28,7 @@ class FakeOllama:
         }
         self.url = ""
         self.hosts: list[str] = []  # the Host header of every request
+        self.auth: list[str] = []  # the Authorization header of every request
         self.stall_seconds = 0.0  # hold every GET this long before answering: a reachable host that is hung
         self.raw_reply: bytes | None = None  # answer /api/generate and /api/tags with these exact bytes, status 200
         self.redirect_to = ""  # answer every request with a 302 to this URL
@@ -62,6 +63,7 @@ class FakeOllama:
 
             def do_GET(self) -> None:
                 fake.hosts.append(self.headers.get("Host", ""))
+                fake.auth.append(self.headers.get("Authorization", ""))
                 fake.requests.append(("GET", self.path, {}))
                 if fake.stall_seconds:
                     time.sleep(fake.stall_seconds)
@@ -69,6 +71,8 @@ class FakeOllama:
                     return
                 if self.path == "/api/tags":
                     self._send(200, {"models": [{"name": n} for n in fake.installed]})
+                elif self.path == "/v1/models":
+                    self._send(200, {"object": "list", "data": [{"id": n} for n in fake.installed]})
                 elif self.path == "/api/ps":
                     self._send(200, {"models": [{"name": n} for n in fake.loaded]})
                 else:
@@ -76,6 +80,7 @@ class FakeOllama:
 
             def do_POST(self) -> None:
                 fake.hosts.append(self.headers.get("Host", ""))
+                fake.auth.append(self.headers.get("Authorization", ""))
                 body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", "0"))) or b"{}")
                 fake.requests.append(("POST", self.path, body))
                 if self._raw():
@@ -83,7 +88,11 @@ class FakeOllama:
                 if fake.drop_generate:
                     self.close_connection = True
                     return
-                if self.path != "/api/generate":
+                if self.path == "/v1/chat/completions" and fake.generate_status == 200:
+                    usage = {"prompt_tokens": 40, "completion_tokens": 100, "generation_duration": 2.0}
+                    message = {"role": "assistant", "content": fake.reply["response"]}
+                    self._send(200, {"model": body.get("model", ""), "choices": [{"message": message}], "usage": usage})
+                elif self.path not in ("/api/generate", "/v1/chat/completions"):
                     self._send(404, {})
                 elif fake.generate_status != 200:
                     self._send(fake.generate_status, {"error": "boom"})

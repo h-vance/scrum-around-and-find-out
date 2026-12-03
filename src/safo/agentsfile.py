@@ -24,6 +24,7 @@ from safo.trust import read_trusted_regular_file
 
 KINDS = ("claude", "codex", "copilot", "ollama", "human")
 ROLES = ("general", "embedding", "guard")
+APIS = ("ollama", "openai")  # the native Ollama API, or an OpenAI-compatible server such as oMLX or LM Studio
 METERS = ("five_hour", "weekly", "monthly_percent")
 
 # The agents that may go without a profile while profiles are rolled out, and the day that stops. Both live here, in
@@ -52,6 +53,9 @@ class Endpoint:
     # allowed beside the protected residents, loaded when asked for and unloaded after keep_alive; never resident
     on_demand_models: tuple[str, ...] = ()
     keep_alive: str = ""
+    api: str = "ollama"
+    # a file holding a bearer token, read only when a request is made; never the token itself
+    api_key_file: str = field(default="", repr=False)
 
     def loaded_ctx(self, model: str) -> int | None:
         return next((n for name, n in self.loaded_num_ctx if name == model), None)
@@ -184,6 +188,13 @@ def _strings(r: Reader, value: object, path: str) -> tuple[str, ...]:
     return tuple(r.string(x, f"{path}[{i}]") for i, x in enumerate(r.seq(value if value is not None else [], path)))
 
 
+def _key_file(r: Reader, value: object, path: str) -> str:
+    raw = r.string(value, path, empty=True)
+    if raw and not Path(raw).expanduser().is_absolute():
+        raise r.fail(path, "expected an absolute path or one under ~ (the current directory is never searched)")
+    return str(Path(raw).expanduser()) if raw else ""
+
+
 def _endpoints(r: Reader, value: object, path: str) -> tuple[Endpoint, ...]:
     out: list[Endpoint] = []
     for i, raw in enumerate(r.seq(value if value is not None else [], path)):
@@ -204,6 +215,8 @@ def _endpoints(r: Reader, value: object, path: str) -> tuple[Endpoint, ...]:
                 "think",
                 "shared_with_production",
                 "note",
+                "api",
+                "api_key_file",
             },
             {"id", "url", "roles", "models", "num_ctx_max"},
         )
@@ -280,6 +293,8 @@ def _endpoints(r: Reader, value: object, path: str) -> tuple[Endpoint, ...]:
                 loaded,
                 on_demand,
                 keep_alive,
+                r.choice(m.get("api", "ollama"), f"{p}.api", APIS),
+                _key_file(r, m.get("api_key_file", ""), f"{p}.api_key_file"),
             )
         )
     ids = [e.id for e in out]
