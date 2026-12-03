@@ -103,7 +103,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
       with:
         python-version: ${{ inputs.python-version }}
 
@@ -177,7 +177,7 @@ runs:
     - name: Fetch the App key from Doppler (OIDC)
       if: ${{ inputs.mode != 'validate' && inputs.private-key == '' && inputs.token == '' && inputs.doppler-identity-id != '' && !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) }}
       id: doppler
-      uses: dopplerhq/secrets-fetch-action@b2b4eeeab4991d60546bcba16f46a189eda9e764 # v2.0.1
+      uses: dopplerhq/secrets-fetch-action@451892f16195f9ac360e1a5bcbf0b5fd0e957534 # v2.0.0
       with:
         auth-method: oidc
         doppler-identity-id: ${{ inputs.doppler-identity-id }}
@@ -197,7 +197,7 @@ runs:
     - name: Mint a one-hour installation token
       id: app
       if: ${{ inputs.mode != 'validate' && inputs.token == '' && inputs.client-id != '' && (inputs.private-key != '' || steps.doppler.outputs.PROJECTS_APP_PRIVATE_KEY != '') }}
-      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
       with:
         client-id: ${{ inputs.client-id }}
         private-key: ${{ inputs.private-key || steps.doppler.outputs.PROJECTS_APP_PRIVATE_KEY }}
@@ -210,7 +210,7 @@ runs:
     - name: Mint a one-hour installation token (deprecated app-id)
       id: app_legacy
       if: ${{ inputs.mode != 'validate' && inputs.token == '' && inputs.client-id == '' && inputs.app-id != '' && (inputs.private-key != '' || steps.doppler.outputs.PROJECTS_APP_PRIVATE_KEY != '') }}
-      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
       with:
         app-id: ${{ inputs.app-id }}
         private-key: ${{ inputs.private-key || steps.doppler.outputs.PROJECTS_APP_PRIVATE_KEY }}
