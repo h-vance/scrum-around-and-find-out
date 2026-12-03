@@ -15,6 +15,13 @@ updates:
       actions:
         patterns: ["*"]
     labels: [dependencies, github-actions]
+    # Tests fix these pins to the versions GYST runs; a bump fails them, so Dependabot must not open one.
+    ignore:
+      - dependency-name: actions/create-github-app-token
+      - dependency-name: actions/setup-python
+      - dependency-name: dopplerhq/secrets-fetch-action
+      - dependency-name: ChiefGyk3D/git-your-ship-together
+      - dependency-name: ChiefGyk3D/git-your-ship-together/*
 
   # requirements.txt and requirements-dev.txt are pip-compile locks (not universal), so the pip ecosystem.
   - package-ecosystem: pip
