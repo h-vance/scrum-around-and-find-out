@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   ci:
-    uses: ChiefGyk3D/git-your-ship-together/.github/workflows/python-ci.yml@6f40107c2e05483f485452991e422f7f63886000 # v1.25.1
+    uses: ChiefGyk3D/git-your-ship-together/.github/workflows/python-ci.yml@0e0cef39590d96f7c10217b969ab413e88d72024 # v1.39.0
     permissions:
       contents: read
       id-token: write   # Doppler OIDC, when an identity is configured; python-ci keeps it off the test job
@@ -46,7 +46,7 @@ jobs:
       egress-policy: block
 
   shell:
-    uses: ChiefGyk3D/git-your-ship-together/.github/workflows/bash-ci.yml@6f40107c2e05483f485452991e422f7f63886000 # v1.25.1
+    uses: ChiefGyk3D/git-your-ship-together/.github/workflows/bash-ci.yml@0e0cef39590d96f7c10217b969ab413e88d72024 # v1.39.0
     permissions:
       contents: read
     with:
