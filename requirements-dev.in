@@ -3,8 +3,8 @@
 #   pip-compile --generate-hashes --strip-extras --no-header --output-file requirements-dev.txt requirements-dev.in
 -r requirements.in
 build==1.6.1
-mypy==2.4.0
-pytest==9.1.1
+mypy==2.4.1
+pytest==9.2.0
 pytest-cov==7.1.0
-ruff==0.17.0
-types-PyYAML==6.0.12.20260906
+ruff==0.17.6
+types-PyYAML==6.0.12.20261122
